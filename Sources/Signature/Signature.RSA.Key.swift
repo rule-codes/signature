@@ -1,5 +1,5 @@
 public import Byte
-internal import RFC_4648
+internal import IETF_RFC_4648
 
 extension Signature.RSA {
 

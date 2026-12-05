@@ -30,7 +30,7 @@ let package = Package(
             name: "Signature",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
-                .product(name: "RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "FIPS 180-4", package: "fips-180-4"),
             ]
         ),
@@ -39,7 +39,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Signature"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
             ]
         ),
     ],

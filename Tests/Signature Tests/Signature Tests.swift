@@ -1,5 +1,5 @@
 import Byte
-import RFC_4648
+import IETF_RFC_4648
 import Testing
 
 @testable import Signature
