@@ -102,7 +102,7 @@ extension `Signature Tests` {
                     let count = CFDataGetLength(exported)
                     var raw = [UInt8](repeating: 0, count: count)
                     raw.withUnsafeMutableBufferPointer { buffer in
-                        guard let base = unsafe buffer.baseAddress else { return }
+                        guard let base = buffer.baseAddress else { return }
                         unsafe CFDataGetBytes(exported, CFRangeMake(0, count), base)
                     }
                     let der = raw.map(Byte.init(bitPattern:))
