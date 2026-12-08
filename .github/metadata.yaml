@@ -2,4 +2,4 @@ description: "Asymmetric message signing (RS256-first): PEM to DER key parsing a
 homepage: "https://rule.codes"
 readme:
   family: E
-layer: compositions
+class: composition
