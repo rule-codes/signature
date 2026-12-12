@@ -18,7 +18,12 @@ extension Signature.RSA.Key {
         var body = ""
         var inside = false
         var pkcs8 = false
-        for line in pem.split(separator: "\n", omittingEmptySubsequences: true) {
+        var rest = pem[...]
+        while !rest.isEmpty {
+            let end = rest.firstIndex(of: "\n") ?? rest.endIndex
+            let line = rest[..<end]
+            rest = end == rest.endIndex ? rest[end...] : rest[rest.index(after: end)...]
+            if line.isEmpty { continue }
             let trimmed = Self.trimmed(line)
             if trimmed.hasPrefix("-----BEGIN") {
                 inside = true
@@ -68,7 +73,7 @@ extension Signature.RSA.Key {
         return Array(der[cursor..<(cursor + keyLength)])
     }
 
-    private static func trimmed(_ line: Swift.Substring) -> Swift.String {
+    private static func trimmed(_ line: Swift.Substring) -> Swift.Substring {
         var slice = line
         while let first = slice.first,
             first == " " || first == "\n" || first == "\r" || first == "\t"
@@ -80,6 +85,6 @@ extension Signature.RSA.Key {
         {
             slice = slice.dropLast()
         }
-        return Swift.String(slice)
+        return slice
     }
 }
