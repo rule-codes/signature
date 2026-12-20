@@ -27,7 +27,7 @@ extension Signature.RSA.Key {
             let trimmed = Self.trimmed(line)
             if trimmed.hasPrefix("-----BEGIN") {
                 inside = true
-                pkcs8 = !trimmed.contains("RSA PRIVATE KEY")
+                pkcs8 = !trimmed.hasPrefix("-----BEGIN RSA PRIVATE KEY")
                 continue
             }
             if trimmed.hasPrefix("-----END") { break }
