@@ -44,6 +44,12 @@ extension `Signature Tests` {
         @Suite
         struct `Edge Case` {
             @Test
+            func `reads armour whose last line has no line break`() throws {
+                let key = try Signature.RSA.Key(pem: "-----BEGIN RSA PRIVATE KEY-----\nMAMCAQA=")
+                #expect(key.der == [0x30, 0x03, 0x02, 0x01, 0x00].map { Byte(UInt8($0)) })
+            }
+
+            @Test
             func `refuses input that is not PEM-armoured`() {
                 #expect(throws: Signature.RSA.Key.Error.malformed) {
                     try Signature.RSA.Key(pem: "not a key")

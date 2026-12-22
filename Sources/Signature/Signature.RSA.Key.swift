@@ -18,7 +18,7 @@ extension Signature.RSA.Key {
         var body = ""
         var inside = false
         var pkcs8 = false
-        var rest = pem[...]
+        var rest = Swift.Substring(pem)
         while !rest.isEmpty {
             let end = rest.firstIndex(of: "\n") ?? rest.endIndex
             let line = rest[..<end]
@@ -88,3 +88,7 @@ extension Signature.RSA.Key {
         return slice
     }
 }
+
+extension Signature.RSA.Key: Swift.Sendable {}
+extension Signature.RSA.Key: Swift.Equatable {}
+extension Signature.RSA.Key: Swift.Hashable {}

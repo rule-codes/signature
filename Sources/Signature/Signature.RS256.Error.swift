@@ -23,3 +23,5 @@ extension Signature.RS256.Error {
         }
     }
 }
+
+extension Signature.RS256.Error: Swift.Hashable {}
