@@ -5,7 +5,7 @@ public import Signature
 
 extension Signature.Timestamped {
     public init(moment: String, code: [UInt8]) {
-        self.init(moment: moment, codes: [code.lazy.map(Byte.init(bitPattern:)).hex.encoded()])
+        self.init(moment: moment, codes: [code.lazy.map(Byte.init(bitPattern:)).hex.encoded(case: .lower)])
     }
 
     public init(of message: [UInt8], moment: String, secret: String) {
@@ -30,7 +30,7 @@ extension Signature.Timestamped {
     }
 
     public static func bytes(_ code: String) -> [UInt8]? {
-        guard let bytes = IETF.RFC.`4648`.Base16.decode(code, prefix: .rejected), !bytes.isEmpty, bytes.hex.encoded() == code else {
+        guard let bytes = IETF.RFC.`4648`.Base16.decode(code, prefix: .rejected), !bytes.isEmpty, bytes.hex.encoded(case: .lower) == code else {
             return nil
         }
         return bytes.map(\.bitPattern)
