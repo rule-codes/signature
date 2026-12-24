@@ -1,6 +1,6 @@
 # signature
 
-Use this package when you hold an RSA private key and need an RS256 signature over some bytes, for example to sign a JSON Web Token such as a GitHub App assertion.
+Use this package when you hold an RSA private key and need an RS256 signature over some bytes, for example to sign a JSON Web Token such as a GitHub App assertion, or when two ends sign and check a header `t=<moment>,v1=<code>` under a secret they share.
 
 Class: composition.
 
@@ -10,10 +10,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/signature", branch: "main")`
 - `.product(name: "Signature", package: "signature")`
+- `.product(name: "Signature Timestamped", package: "signature")`
 
 ## Products
 
 - `Signature` (library)
+- `Signature Timestamped` (library)
 
 ## Platforms
 
@@ -33,3 +35,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Signature.RSA` (enum)
 - `Signature.RSA.Key` (struct)
 - `Signature.RSA.Key.Error` (enum)
+
+### Signature Timestamped
+
+- `Signature.Timestamped` (struct)
