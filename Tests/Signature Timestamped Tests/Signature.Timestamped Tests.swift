@@ -52,4 +52,12 @@ struct `Signature.Timestamped Tests` {
         #expect(!Signature.Timestamped.isWithin(300, .min, of: 1_000))
         #expect(!Signature.Timestamped.isWithin(-1, 0, of: 0))
     }
+
+    @Test
+    func `a code given as bytes is stated in lowercase hexadecimal`() {
+        let code = Signature.Timestamped.code(of: Self.message, moment: "1", secret: "k")
+
+        #expect(code == Signature.Timestamped.bytes(Self.code))
+        #expect(Signature.Timestamped(moment: "1", code: code).codes == [Self.code])
+    }
 }

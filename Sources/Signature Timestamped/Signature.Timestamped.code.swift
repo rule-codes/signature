@@ -4,9 +4,16 @@ internal import IETF_RFC_4648
 public import Signature
 
 extension Signature.Timestamped {
-    public init(of message: [UInt8], moment: String, secret: String) {
-        let code = IETF.RFC.`2104`.HMAC(.sha256).code(for: Self.signed(message, at: moment), key: Array(secret.utf8))
+    public init(moment: String, code: [UInt8]) {
         self.init(moment: moment, codes: [code.lazy.map(Byte.init(bitPattern:)).hex.encoded()])
+    }
+
+    public init(of message: [UInt8], moment: String, secret: String) {
+        self.init(moment: moment, code: Self.code(of: message, moment: moment, secret: secret))
+    }
+
+    public static func code(of message: [UInt8], moment: String, secret: String) -> [UInt8] {
+        IETF.RFC.`2104`.HMAC(.sha256).code(for: signed(message, at: moment), key: Array(secret.utf8))
     }
 
     public func signs(_ message: [UInt8], secret: String) -> Bool {
