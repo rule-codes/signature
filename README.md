@@ -10,12 +10,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/signature", branch: "main")`
 - `.product(name: "Signature", package: "signature")`
+- `.product(name: "Signature Test Support", package: "signature")`
 - `.product(name: "Signature Timestamped", package: "signature")`
 
 ## Products
 
 - `Signature` (library)
+- `Signature Test Support` (library)
 - `Signature Timestamped` (library)
+
+## Traits
+
+- `RSA`
 
 ## Platforms
 
