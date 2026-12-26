@@ -1,172 +1,64 @@
-import Byte
-import IETF_RFC_4648
-import Testing
+#if RSA
+    import Byte
+    import IETF_RFC_8017
+    import Signature
+    import Signature_Test_Support
+    import Testing
 
-@testable import Signature
-
-#if canImport(Security)
-    import Security
-#endif
-
-enum `Signature Tests` {}
-
-extension `Signature Tests` {
     @Suite
-    struct Test {
-        @Suite
-        struct Unit {
-            @Test
-            func `peels the PKCS8 wrapper off an RSA private key`() throws {
-
-                let der: [UInt8] = [
-                    0x30, 0x1B,
-                    0x02, 0x01, 0x00,
-                    0x30, 0x0D,
-                    0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01,
-                    0x05, 0x00,
-                    0x04, 0x03, 0x01, 0x02, 0x03,
-                ]
-                let unwrapped = try Signature.RSA.Key.unwrap(der.map { Byte($0) })
-                #expect(unwrapped == [1, 2, 3].map { Byte(UInt8($0)) })
-            }
-
-            @Test
-            func `keeps PKCS1 armour bytes as they arrive`() throws {
-                let body: [UInt8] = [0x30, 0x03, 0x02, 0x01, 0x00]
-                let base64 = "MAMCAQA="
-                let key = try Signature.RSA.Key(
-                    pem: "-----BEGIN RSA PRIVATE KEY-----\n\(base64)\n-----END RSA PRIVATE KEY-----"
-                )
-                #expect(key.der == body.map { Byte($0) })
-            }
+    struct `Signature Tests` {
+        static let invented = Result {
+            var generator = SystemRandomNumberGenerator()
+            return try Signature.RSA.Invented(using: &generator)
         }
 
-        @Suite
-        struct `Edge Case` {
-            @Test
-            func `reads armour whose last line has no line break`() throws {
-                let key = try Signature.RSA.Key(pem: "-----BEGIN RSA PRIVATE KEY-----\nMAMCAQA=")
-                #expect(key.der == [0x30, 0x03, 0x02, 0x01, 0x00].map { Byte(UInt8($0)) })
-            }
-
-            @Test
-            func `refuses input that is not PEM-armoured`() {
-                #expect(throws: Signature.RSA.Key.Error.malformed) {
-                    try Signature.RSA.Key(pem: "not a key")
-                }
-                #expect(throws: Signature.RSA.Key.Error.malformed) {
-                    try Signature.RSA.Key(
-                        pem: "-----BEGIN RSA PRIVATE KEY-----\n-----END RSA PRIVATE KEY-----"
-                    )
-                }
-            }
-
-            #if canImport(Security)
-                @Test
-                func `refuses DER the platform facility cannot import`() {
-                    #expect(throws: Signature.RS256.Error.malformedKey) {
-                        try Signature.RS256.sign(
-                            message: [Byte](utf8: "message"),
-                            key: Signature.RSA.Key(der: [1, 2, 3].map { Byte(UInt8($0)) })
-                        )
-                    }
-                }
-            #else
-                @Test
-                func `reports the missing platform facility`() {
-                    #expect(throws: Signature.RS256.Error.unsupportedPlatform) {
-                        try Signature.RS256.sign(
-                            message: [Byte](utf8: "message"),
-                            key: Signature.RSA.Key(der: [])
-                        )
-                    }
-                }
-            #endif
-        }
-
-        @Suite
-        struct Integration {
-            #if canImport(Security)
-
-                @Test
-                func `signs a message the platform facility verifies at message level`() throws {
-                    var failure: Unmanaged<CFError>?
-                    var bits = 2048
-                    let size = unsafe CFNumberCreate(kCFAllocatorDefault, .intType, &bits)!
-                    let attributes = try #require(
-                        Self.dictionary(
-                            keys: [kSecAttrKeyType, kSecAttrKeySizeInBits],
-                            values: [kSecAttrKeyTypeRSA, size]
-                        )
-                    )
-                    let generated = try #require(
-                        unsafe SecKeyCreateRandomKey(attributes, &failure)
-                    )
-                    let exported = try #require(
-                        unsafe SecKeyCopyExternalRepresentation(generated, &failure)
-                    )
-                    let count = CFDataGetLength(exported)
-                    var raw = [UInt8](repeating: 0, count: count)
-                    raw.withUnsafeMutableBufferPointer { buffer in
-                        guard let base = buffer.baseAddress else { return }
-                        unsafe CFDataGetBytes(exported, CFRangeMake(0, count), base)
-                    }
-                    let der = raw.map(Byte.init(bitPattern:))
-
-                    let pem =
-                        "-----BEGIN RSA PRIVATE KEY-----\n"
-                        + der.base64.encoded()
-                        + "\n-----END RSA PRIVATE KEY-----"
-                    let key = try Signature.RSA.Key(pem: pem)
-                    #expect(key.der == der)
-
-                    let message = [Byte](utf8: "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.claims")
-                    let signature = try Signature.RS256.sign(message: message, key: key)
-
-                    let publicKey = try #require(SecKeyCopyPublicKey(generated))
-                    let messageData = try #require(Self.data(message))
-                    let signatureData = try #require(Self.data(signature))
-                    let verified = unsafe SecKeyVerifySignature(
-                        publicKey,
-                        .rsaSignatureMessagePKCS1v15SHA256,
-                        messageData,
-                        signatureData,
-                        &failure
-                    )
-                    unsafe failure?.release()
-                    #expect(verified)
-                }
-
-                private static func data(_ bytes: [Byte]) -> CFData? {
-                    bytes.withUnsafeBufferPointer { buffer in
-                        unsafe CFDataCreate(kCFAllocatorDefault, buffer.baseAddress, buffer.count)
-                    }
-                }
-
-                private static func dictionary(
-                    keys: [CFString],
-                    values: [CFTypeRef]
-                ) -> CFDictionary? {
-                    var keyCallbacks = kCFTypeDictionaryKeyCallBacks
-                    var valueCallbacks = kCFTypeDictionaryValueCallBacks
-                    var keyPointers = unsafe keys.map {
-                        unsafe UnsafeRawPointer(Unmanaged.passUnretained($0).toOpaque())
-                            as UnsafeRawPointer?
-                    }
-                    var valuePointers = unsafe values.map {
-                        unsafe UnsafeRawPointer(Unmanaged.passUnretained($0).toOpaque())
-                            as UnsafeRawPointer?
-                    }
-                    return unsafe CFDictionaryCreate(
-                        kCFAllocatorDefault,
-                        &keyPointers,
-                        &valuePointers,
-                        keys.count,
-                        &keyCallbacks,
-                        &valueCallbacks
-                    )
-                }
-            #endif
+        static func armoured(_ label: String, _ body: String) -> String {
+            "-----BEGIN \(label)-----\n\(body)\n-----END \(label)-----\n"
         }
     }
-}
+
+    extension `Signature Tests` {
+        @Test
+        func `a message is signed so that the key's public half verifies it, and no other message`() throws {
+            let key = try Self.invented.get().key
+            let signature = try Signature.RS256.sign(message: [Byte](utf8: "header.claims"), key: key).map(\.bitPattern)
+            let scheme = IETF.RFC.`8017`.RSASSA.PKCS1(.sha256)
+
+            #expect(scheme.verify(signature, for: Array("header.claims".utf8), key: key.verifier))
+            #expect(!scheme.verify(signature, for: Array("header.other".utf8), key: key.verifier))
+        }
+
+        @Test
+        func `both armours of one key are the same key, also with other line breaks`() throws {
+            let invented = try Self.invented.get()
+
+            #expect(try Signature.RSA.Key(pem: invented.pkcs1) == invented.key)
+            #expect(try Signature.RSA.Key(pem: invented.pkcs8) == invented.key)
+            #expect(try Signature.RSA.Key(pem: invented.pkcs8.split(separator: "\n").joined(separator: "\r\n") + "\r\n") == invented.key)
+        }
+
+        @Test(arguments: [
+            "", "not a key", armoured("RSA PRIVATE KEY", ""), armoured("RSA PRIVATE KEY", "MAMCAQA="), armoured("PRIVATE KEY", "MAMCAQA="),
+            armoured("CERTIFICATE", "MAMCAQA="),
+        ])
+        func `text that is not one RSA private key is refused`(text: String) {
+            #expect(throws: Signature.RSA.Key.Error.malformed) { try Signature.RSA.Key(pem: text) }
+        }
+
+        @Test
+        func `no printed form of a key holds the key`() throws {
+            let key = try Self.invented.get().key
+            var shown = String(describing: key) + String(reflecting: key)
+            dump(key, to: &shown)
+
+            #expect(shown.contains("redacted"))
+            #expect(!shown.contains("modulus") && !shown.contains("exponent"))
+        }
+
+        @Test
+        func `each error says what failed`() {
+            #expect(Signature.RSA.Key.Error.malformed.description == "the text is not one RSA private key in PEM armour")
+            #expect(Signature.RS256.Error.unsigned.description == "the key gave no signature that its own public half verifies")
+        }
+    }
+#endif

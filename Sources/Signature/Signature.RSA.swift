@@ -1,4 +1,6 @@
-extension Signature {
+#if RSA
+    extension Signature {
 
-    public enum RSA {}
-}
+        public enum RSA {}
+    }
+#endif

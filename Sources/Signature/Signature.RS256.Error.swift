@@ -1,27 +1,17 @@
-extension Signature.RS256 {
+#if RSA
+    extension Signature.RS256 {
 
-    public enum Error: Swift.Error, Equatable, CustomStringConvertible {
+        public enum Error: Swift.Error, Hashable, CustomStringConvertible {
 
-        case malformedKey
-
-        case unsupportedPlatform
-
-        case signing(Swift.String)
-    }
-}
-
-extension Signature.RS256.Error {
-    public var description: Swift.String {
-        switch self {
-        case .malformedKey:
-            "the signing key is not an RSA private key the platform facility can import"
-
-        case .unsupportedPlatform:
-            "this platform has no signing facility reachable from this build"
-
-        case .signing(let message): "cannot sign the message: \(message)"
+            case unsigned
         }
     }
-}
 
-extension Signature.RS256.Error: Swift.Hashable {}
+    extension Signature.RS256.Error {
+        public var description: Swift.String {
+            switch self {
+            case .unsigned: "the key gave no signature that its own public half verifies"
+            }
+        }
+    }
+#endif

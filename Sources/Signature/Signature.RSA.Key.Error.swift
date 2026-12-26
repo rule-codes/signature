@@ -1,15 +1,17 @@
-extension Signature.RSA.Key {
+#if RSA
+    extension Signature.RSA.Key {
 
-    public enum Error: Swift.Error, Equatable, CustomStringConvertible {
+        public enum Error: Swift.Error, Hashable, CustomStringConvertible {
 
-        case malformed
-    }
-}
-
-extension Signature.RSA.Key.Error {
-    public var description: Swift.String {
-        switch self {
-        case .malformed: "the input is not a PEM-armoured RSA private key this can import"
+            case malformed
         }
     }
-}
+
+    extension Signature.RSA.Key.Error {
+        public var description: Swift.String {
+            switch self {
+            case .malformed: "the text is not one RSA private key in PEM armour"
+            }
+        }
+    }
+#endif

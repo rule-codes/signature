@@ -36,6 +36,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Signature.RSA.Key` (struct)
 - `Signature.RSA.Key.Error` (enum)
 
+### Signature_Test_Support
+
+- `Signature.RSA.Invented` (struct)
+
 ### Signature Timestamped
 
 - `Signature.Timestamped` (struct)
