@@ -49,8 +49,8 @@
         static func numbers(using generator: inout some RandomNumberGenerator) throws(Integer.Error) -> [Integer] {
             let exponent = Integer(65_537)
             while true {
-                let p = prime(using: &generator)
-                let q = prime(using: &generator)
+                let p = try prime(using: &generator)
+                let q = try prime(using: &generator)
                 let (before, after) = (p - 1, q - 1)
                 guard p != q,
                     let inverse = try exponent.inverse(modulo: before * after),
@@ -76,20 +76,21 @@
             return serializer.serializedBytes
         }
 
-        static func prime(using generator: inout some RandomNumberGenerator) -> Integer {
+        static func prime(using generator: inout some RandomNumberGenerator) throws(Integer.Error) -> Integer {
             while true {
-                let start = Integer.Natural(3) << 510 + (Integer.Natural.random(length: 509, using: &generator) ?? 0) << 1 + 1
-                let bytes = start.bytes
-                let remainders = Self.divisors.map { divisor in
-                    (divisor: divisor, remainder: bytes.reduce(0) { ($0 << 8 + Int($1)) % divisor })
-                }
-                for step in stride(from: 0, to: 4096, by: 2) where remainders.allSatisfy({ ($0.remainder + step) % $0.divisor != 0 }) {
-                    let candidate = start + Integer.Natural(UInt(step))
-                    if candidate.primality != .rejected { return Integer(candidate) }
+                let start = Integer(Integer.Natural(3) << 510 + (Integer.Natural.random(length: 509, using: &generator) ?? 0) << 1 + 1)
+                for step in stride(from: 0, to: 4096, by: 2) {
+                    let candidate = start + Integer(step)
+                    if try !Self.hasSmallDivisor(candidate), candidate.magnitude.primality != .rejected { return candidate }
                 }
             }
         }
 
-        static let divisors: [Int] = (3..<2000).filter { number in !(2..<number).contains { $0 * $0 <= number && number.isMultiple(of: $0) } }
+        static func hasSmallDivisor(_ candidate: Integer) throws(Integer.Error) -> Bool {
+            for divisor in divisors where try candidate.quotientAndRemainder(flooredBy: divisor).remainder == 0 { return true }
+            return false
+        }
+
+        static let divisors: [UInt] = (3..<2000).filter { number in !(2..<number).contains { $0 * $0 <= number && number.isMultiple(of: $0) } }
     }
 #endif

@@ -94,6 +94,7 @@ let package = Package(
                 .target(name: "Signature"),
                 .target(name: "Signature Test Support"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["RSA"])),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["RSA"])),
                 .product(name: "IETF RFC 8017", package: "ietf-rfc-8017", condition: .when(traits: ["RSA"])),
             ]
         ),
