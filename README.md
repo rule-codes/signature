@@ -1,6 +1,6 @@
 # signature
 
-Use this package when you hold an RSA private key and need an RS256 signature over some bytes, for example to sign a JSON Web Token such as a GitHub App assertion, or when two ends sign and check a header `t=<moment>,v1=<code>` under a secret they share.
+Use this package when you hold an RSA private key and need an RS256 or PS256 signature over some bytes, for example to sign a JSON Web Token such as a GitHub App assertion, or when two ends sign and check a header `t=<moment>,v1=<code>` under a secret they share.
 
 Class: composition.
 
@@ -36,6 +36,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Signature
 
 - `Signature` (enum)
+- `Signature.PS256` (enum)
+- `Signature.PS256.Error` (enum)
 - `Signature.RS256` (enum)
 - `Signature.RS256.Error` (enum)
 - `Signature.RSA` (enum)

@@ -24,6 +24,17 @@
                     Benchmark.consume(try Signature.RS256.sign(message: message, key: key))
                 } catch {}
             }
+            Self.record("Signature.PS256.sign(message:key:)", expected: 84) {
+                do throws(Signature.PS256.Error) {
+                    Benchmark.consume(try Signature.PS256.sign(message: message, key: key))
+                } catch {}
+            }
+            Self.record("Signature.PS256.sign(message:key:using:)", expected: 84) {
+                do throws(Signature.PS256.Error) {
+                    Benchmark.consume(try Signature.PS256.sign(message: message, key: key, using: &generator))
+                } catch {}
+            }
+            Self.record("Signature.PS256.Error.description", expected: 0) { Benchmark.consume(Signature.PS256.Error.unsigned.description) }
         }
     }
 #endif

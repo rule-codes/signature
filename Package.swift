@@ -26,7 +26,7 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "RSA", description: "Signature.RSA and Signature.RS256: an RSA private key read from its PEM text, and what it signs")
+        .trait(name: "RSA", description: "Signature.RSA, Signature.RS256 and Signature.PS256: an RSA private key read from its PEM text, and what it signs")
     ],
     dependencies: [
         .package(
