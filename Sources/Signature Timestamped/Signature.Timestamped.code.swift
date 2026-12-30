@@ -37,7 +37,7 @@ extension Signature.Timestamped {
         guard let bytes = IETF.RFC.`4648`.Base16.decode(code, prefix: .rejected), !bytes.isEmpty, bytes.hex.encoded(case: .lower) == code else {
             return nil
         }
-        return bytes.map(\.bitPattern)
+        return bytes.map { $0.bitPattern }
     }
 
     static func hmac(of message: [UInt8], at moment: String, secret: String) -> IETF.RFC.`2104`.HMAC.SHA256 {

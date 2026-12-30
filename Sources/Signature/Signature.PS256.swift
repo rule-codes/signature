@@ -20,7 +20,7 @@
             using generator: inout some RandomNumberGenerator
         ) throws(Error) -> [Byte] {
             let scheme = IETF.RFC.`8017`.RSASSA.PSS(.sha256)
-            guard let signature = scheme.sign(message.map(\.bitPattern), key: key.secret, using: &generator) else { throw .unsigned }
+            guard let signature = scheme.sign(message.map({ $0.bitPattern }), key: key.secret, using: &generator) else { throw .unsigned }
             return signature.map(Byte.init(bitPattern:))
         }
     }
