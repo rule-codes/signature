@@ -1,23 +1,31 @@
 # signature
 
-Use this package when you hold an RSA private key and need an RS256 or PS256 signature over some bytes, for example to sign a JSON Web Token such as a GitHub App assertion, or when two ends sign and check a header `t=<moment>,v1=<code>` under a secret they share.
+Use this package when you hold an RSA private key and need an RS256 signature over some bytes, for example to sign a JSON Web Token such as a GitHub App assertion.
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/signature", branch: "main")`
 - `.product(name: "Signature", package: "signature")`
-- `.product(name: "Signature Test Support", package: "signature")`
 - `.product(name: "Signature Timestamped", package: "signature")`
+- `.product(name: "Signature Test Support", package: "signature")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
 - `Signature` (library)
-- `Signature Test Support` (library)
 - `Signature Timestamped` (library)
+- `Signature Test Support` (library)
 
 ## Traits
 
@@ -48,6 +56,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Signature.RSA.Invented` (struct)
 
-### Signature Timestamped
+### Signature_Timestamped
 
 - `Signature.Timestamped` (struct)
