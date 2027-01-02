@@ -43,7 +43,7 @@
         }
 
         static func armoured(_ label: Swift.String, _ der: [UInt8]) -> Swift.String {
-            "-----BEGIN \(label)-----\n\(der.map(Byte.init(bitPattern:)).base64.encoded())\n-----END \(label)-----\n"
+            "-----BEGIN \(label)-----\n\([Byte](bitPatterns: der).base64.encoded())\n-----END \(label)-----\n"
         }
 
         static func numbers(using generator: inout some RandomNumberGenerator) throws(Integer.Error) -> [Integer] {
@@ -67,7 +67,7 @@
             serializer.appendConstructedNode(identifier: .sequence) { sequence in
                 for number in numbers {
                     sequence.appendPrimitiveNode(identifier: .integer) { content in
-                        let bytes = number.magnitude.bytes
+                        let bytes = number.magnitude.bytes.map(\.bitPattern)
                         if (bytes.first ?? 0x80) & 0x80 != 0 { content.append(0) }
                         content.append(contentsOf: bytes)
                     }
